@@ -51,7 +51,7 @@ public class ConcurrencyTest_1lock {
         client = store;
     }
 
-    // Before EACH test: empty store + the books of S with INITIAL_COPIES. 
+    // Before EACH test: empty store + the books of S with INITIAL_COPIES.
     @Before
     public void setUp() throws BookStoreException {
         storeManager.removeAllBooks();
