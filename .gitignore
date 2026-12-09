@@ -1,1 +1,64 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Java
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Jetty
 jetty-9.3-backup/
+jetty-base/logs/
+jetty-base/work/
+jetty-base/temp/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.orig
+*~
+tmp/
+temp/
+logs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Visual Studio Code
+.vscode/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Linux
+.directory
