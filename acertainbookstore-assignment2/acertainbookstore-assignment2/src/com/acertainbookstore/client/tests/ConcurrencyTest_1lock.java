@@ -86,22 +86,21 @@ public class ConcurrencyTest_1lock {
     // Test 1: concurrent purchases and restocking
     @Test
     public void test1() throws Exception {
-
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         Thread c1 = new Thread(() -> {
             try {
-                for (int i = 0; i < NUM_OPERATIONS; i++) {
+                for (int i = 0; i < NUM_OPERATIONS; i++)
+                {
                     client.buyBooks(getCopies(ISBNS));
                 }
-            } catch (Throwable e) {
-                error.set(e);
-            }
+            } catch (Throwable e) {error.set(e);}
         });
 
         Thread c2 = new Thread(() -> {
             try {
-                for (int i = 0; i < NUM_OPERATIONS; i++) {
+                for (int i = 0; i < NUM_OPERATIONS; i++)
+                {
                     storeManager.addCopies(getCopies(ISBNS));
                 }
             } catch (Throwable e) {
@@ -121,9 +120,7 @@ public class ConcurrencyTest_1lock {
 
         // Stock should be the same as before the operations
         List<StockBook> books = storeManager.getBooks();
-
         assertEquals(CATALOG.length, books.size());
-
         for (StockBook book : books) {
             assertEquals(INITIAL_COPIES, book.getNumCopies());
         }
@@ -138,19 +135,17 @@ public class ConcurrencyTest_1lock {
     // Test 2: consistency of snapshots during concurrent writes
     @Test
     public void test2() throws Exception {
-
         AtomicBoolean done = new AtomicBoolean(false);
         AtomicReference<Throwable> error = new AtomicReference<>();
 
         Thread c1 = new Thread(() -> {
             try {
-                while (!done.get()) {
+                while (!done.get())
+                {
                     client.buyBooks(getCopies(ISBNS));
                     storeManager.addCopies(getCopies(ISBNS));
                 }
-            } catch (Throwable e) {
-                error.set(e);
-            }
+            } catch (Throwable e) {  error.set(e);}
         });
 
         Thread c2 = new Thread(() -> {
@@ -174,9 +169,8 @@ public class ConcurrencyTest_1lock {
                     }
                 }
 
-            } catch (Throwable e) {
-                error.set(e);
-            } finally {
+            } catch (Throwable e) {error.set(e);}
+            finally {
                 done.set(true);
             }
         });
@@ -187,7 +181,8 @@ public class ConcurrencyTest_1lock {
         c2.join();
         c1.join();
 
-        if (error.get() != null) {
+        if (error.get() != null)
+        {
             throw new AssertionError(error.get());
         }
     }
@@ -199,8 +194,8 @@ public class ConcurrencyTest_1lock {
     public void test3() throws Exception {
 
         Set<BookCopy> copies = new HashSet<>();
-
-        for (int isbn : ISBNS) {
+        for (int isbn : ISBNS)
+        {
             copies.add(new BookCopy(isbn, INITIAL_COPIES - 1));
         }
 
@@ -208,16 +203,16 @@ public class ConcurrencyTest_1lock {
 
         AtomicInteger success = new AtomicInteger(0);
         AtomicInteger failed = new AtomicInteger(0);
-
         Runnable buy = () -> {
             try {
                 client.buyBooks(getCopies(ISBNS));
                 success.incrementAndGet();
-            } catch (BookStoreException e) {
+            }
+            catch (BookStoreException e)
+            {
                 failed.incrementAndGet();
             }
         };
-
         Thread c1 = new Thread(buy);
         Thread c2 = new Thread(buy);
 
@@ -231,9 +226,12 @@ public class ConcurrencyTest_1lock {
         assertEquals(1, failed.get());
 
         for (StockBook book : storeManager.getBooks()) {
-            if (ISBNS.contains(book.getISBN())) {
+            if (ISBNS.contains(book.getISBN()))
+            {
                 assertEquals(0, book.getNumCopies());
-            } else {
+            }
+            else
+            {
                 assertEquals(INITIAL_COPIES, book.getNumCopies());
             }
         }
@@ -250,11 +248,9 @@ public class ConcurrencyTest_1lock {
     public void test4() throws Exception {
 
         Set<StockBook> books = new HashSet<>();
-
         books.add(new ImmutableStockBook(
                 13, "Book 13", "A", 1.0f, INITIAL_COPIES,
                 0, 0, 0, false));
-
         AtomicInteger success = new AtomicInteger(0);
         AtomicInteger failed = new AtomicInteger(0);
 
@@ -262,11 +258,8 @@ public class ConcurrencyTest_1lock {
             try {
                 storeManager.addBooks(books);
                 success.incrementAndGet();
-            } catch (BookStoreException e) {
-                failed.incrementAndGet();
-            }
+            } catch (BookStoreException e) {failed.incrementAndGet();}
         };
-
         Thread c1 = new Thread(add);
         Thread c2 = new Thread(add);
 
@@ -278,7 +271,6 @@ public class ConcurrencyTest_1lock {
 
         assertEquals(1, success.get());
         assertEquals(1, failed.get());
-
         assertEquals(CATALOG.length + 1,
                 storeManager.getBooks().size());
     }
@@ -294,9 +286,7 @@ public class ConcurrencyTest_1lock {
 
         AtomicBoolean done = new AtomicBoolean(false);
         AtomicReference<Throwable> error = new AtomicReference<>();
-
-        Set<StockBook> catalog =
-                new HashSet<>(storeManager.getBooks());
+        Set<StockBook> catalog = new HashSet<>(storeManager.getBooks());
 
         Set<Integer> expected = Arrays.stream(CATALOG)
                 .boxed()
@@ -327,8 +317,7 @@ public class ConcurrencyTest_1lock {
                             (books.size() == CATALOG.length &&
                                     isbns.equals(expected)));
                 }
-            } catch (Throwable e) {
-                error.set(e);
+            } catch (Throwable e) {error.set(e);
             } finally {
                 done.set(true);
             }
@@ -351,9 +340,7 @@ public class ConcurrencyTest_1lock {
     @Test(timeout = 10000)
     public void test6() throws Exception {
 
-        SingleLockConcurrentCertainBookStore store =
-                new SingleLockConcurrentCertainBookStore();
-
+        SingleLockConcurrentCertainBookStore store = new SingleLockConcurrentCertainBookStore();
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch failed = new CountDownLatch(1);
 
@@ -364,47 +351,38 @@ public class ConcurrencyTest_1lock {
 
                 fail("The purchase should have failed");
 
-            } catch (BookStoreException e) {
-                // Expected exception
-            } catch (Throwable e) {
-                error.set(e);
-            } finally {
-                failed.countDown();
-            }
+            } catch (BookStoreException e) {}
+            catch (Throwable e) {error.set(e);}
+            finally {failed.countDown();}
         });
 
         Thread c2 = new Thread(() -> {
             try {
                 failed.await();
-
                 Set<StockBook> books = new HashSet<>();
 
-                books.add(new ImmutableStockBook(
-                        1, "Book 1", "A", 1.0f, INITIAL_COPIES,
+                books.add(new ImmutableStockBook(1, "Book 1", "A", 1.0f, INITIAL_COPIES,
                         0, 0, 0, false));
-
                 store.addBooks(books);
-
                 assertEquals(1, store.getBooks().size());
 
-            } catch (Throwable e) {
-                error.set(e);
-            }
+            } catch (Throwable e) {error.set(e);}
         });
 
         c1.setDaemon(true);
         c2.setDaemon(true);
-
         c1.start();
         c2.start();
 
         c1.join();
         c2.join();
 
-        if (error.get() != null) {
+        if (error.get() != null)
+        {
             throw new AssertionError(error.get());
         }
     }
+
 
 
 
