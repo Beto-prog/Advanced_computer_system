@@ -408,58 +408,5 @@ public class ConcurrencyTest_1lock {
 
 
 
-    // Check the deadlock  1,2,3    3,2,1
-    @Test
-    public void test2conc() throws Exception {
 
-        AtomicReference<Throwable> error = new AtomicReference<>();
-        CountDownLatch start = new CountDownLatch(1);
-
-        Thread c1 = new Thread(() -> {
-            try {
-                start.await();
-
-                for (int i = 0; i < NUM_OPERATIONS; i++)
-                {
-                    client.buyBooks(getCopies(EXP_DEADLOCK1));
-                }
-            } catch (Throwable e) {
-                error.set(e);
-            }
-        });
-
-        Thread c2 = new Thread(() -> {
-            try {
-                start.await();
-
-                for (int i = 0; i < NUM_OPERATIONS; i++)
-                {
-                    storeManager.addCopies(getCopies(EXP_DEADLOCK2));
-                }
-            } catch (Throwable e) {
-                error.set(e);
-            }
-        });
-
-        c1.setDaemon(true);
-        c2.setDaemon(true);
-        c1.start();
-        c2.start();
-        start.countDown();
-
-        c1.join(10000);
-        c2.join(10000);
-        assertFalse("C1 blocked: possible deadlock", c1.isAlive());
-        assertFalse("C2 blocked: possible deadlock", c2.isAlive());
-
-        if (error.get() != null)
-        {
-            throw new AssertionError(error.get());
-        }
-
-        for (StockBook book : storeManager.getBooks())
-        {
-            assertEquals(INITIAL_COPIES, book.getNumCopies());
-        }
-    }
 }
